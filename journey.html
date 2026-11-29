@@ -13,23 +13,8 @@
 </head>
 <body class="font-['Plus_Jakarta_Sans',sans-serif] bg-gray-50 text-gray-800 antialiased selection:bg-indigo-600 selection:text-white">
 
-    <!-- NAVBAR (GLASSMORPHISM) -->
-    <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100 shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20">
-            <a href="index.html" class="text-2xl font-extrabold text-gray-900 tracking-tight">Mind<span class="text-indigo-600">Lab</span></a>
-            
-            <!-- Tombol Burger untuk Mobile -->
-            <div class="md:hidden text-2xl text-gray-700 cursor-pointer" id="mobile-menu">
-                <i class="fas fa-bars"></i>
-            </div>
-            
-            <ul class="hidden md:flex items-center space-x-8 font-medium text-gray-600">
-                <li><a href="index.html" class="hover:text-indigo-600 transition">Home</a></li>
-                <li><a href="#" class="hover:text-indigo-600 transition">Modul & Worksheet</a></li>
-                <li><a href="pendaftaran.html" class="inline-flex items-center justify-center px-6 py-2.5 rounded-full text-white font-semibold bg-indigo-600 hover:bg-indigo-700 shadow-sm hover:shadow-md transition-all duration-300">Daftar Sesi</a></li>
-            </ul>
-        </div>
-    </nav>
+  <!-- Wadah Navbar Otomatis -->
+    <div id="app-navbar"></div>
 
     <!-- MAIN CONTAINER (Invoice / Journey Card Style) -->
     <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 my-10">
@@ -100,19 +85,13 @@
         </div>
     </main>
 
-    <!-- FOOTER UTAMA -->
-    <footer class="bg-gray-900 text-gray-400 py-12 text-center text-sm mt-20">
-        <div class="max-w-6xl mx-auto px-4">
-            <div class="mb-4">
-                <strong class="text-white text-base">MindLab Private Learning Studio</strong><br>
-                Email: mindlab.edulearn@gmail.com | Konsultasi: 0878-7961-3867 (Admin)
-            </div>
-            <p>&copy; 2026. Made with ❤️ by Mindlab</p>
-        </div>
-    </footer>
+        <!-- FOOTER MODUL -->
+        <div id="app-footer"></div>
 
-    <!-- SCRIPT UTAMA & FETCH JOURNEY -->
-    <script src="js/main.js"></script>
+        <!-- JS -->
+        <script src="js/navbar.js"></script>
+        <script src="js/footer.js"></script>
+        <script src="js/main.js"></script>
     <script>
     // Gunakan URL Web App Anda
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxhhM3K0en9YlWcuG79KBG8eahtGEvBUUEC7HFH2ZjSdeRHJOAujb9jOWg5fiFdgvAZjA/exec';
