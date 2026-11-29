@@ -8,6 +8,43 @@
     <link rel="stylesheet" href="css/output.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <style>
+        /* Pengaman box-sizing & jarak agar teks tidak menabrak garis batas */
+        main *, main *::before, main *::after {
+            box-sizing: border-box;
+        }
+        #searchSalaryInput,
+        #periodeDropdown {
+            width: 100%;
+            min-width: 0;
+            padding: 0.625rem 0.875rem;
+            font-size: 0.8125rem;
+            line-height: 1.4;
+        }
+        .slip-badge-box {
+            padding: 0.5rem 0.875rem;
+        }
+        .session-inner-box {
+            padding: 0.875rem 1rem;
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+        .text-emerald-fee {
+            color: #059669;
+        }
+        .badge-jurnal-ok {
+            background-color: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+            padding: 0.2rem 0.625rem;
+            white-space: nowrap;
+        }
+        .badge-jurnal-warn {
+            background-color: #fffbeb;
+            color: #b45309;
+            border: 1px solid #fde68a;
+            padding: 0.2rem 0.625rem;
+            white-space: nowrap;
+        }
         @media print {
             .no-print { display: none !important; }
             body { background: #ffffff !important; }
@@ -16,96 +53,96 @@
         }
     </style>
 </head>
-<body class="font-['Plus_Jakarta_Sans',sans-serif] bg-gray-50 text-gray-800 antialiased selection:bg-indigo-600 selection:text-white">
+<body class="font-['Plus_Jakarta_Sans',sans-serif] bg-slate-50 text-slate-800 antialiased selection:bg-indigo-600 selection:text-white">
 
     <!-- NAVBAR MODUL -->
     <div id="app-navbar"></div>
 
     <!-- MAIN CONTAINER -->
-    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 my-10">
-        <div class="print-card bg-white border border-gray-100 rounded-3xl shadow-sm p-6 sm:p-10">
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 my-8">
+        <div class="print-card bg-white border border-slate-100 rounded-3xl shadow-sm p-6 sm:p-8">
 
             <!-- Panel Pencarian & Filter -->
-            <div class="no-print bg-gray-50 border border-gray-100 rounded-2xl p-4 sm:p-6 mb-8">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <input type="text" id="searchSalaryInput" placeholder="No. Slip (ST006) / ID Tutor (MLT-26001)"
-                        class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-600 focus:outline-none bg-white font-medium text-gray-800 placeholder-gray-400 text-sm shadow-sm" />
+            <div class="no-print bg-slate-50 border border-slate-100 rounded-2xl p-4 sm:p-6 mb-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <input type="text" id="searchSalaryInput" placeholder="Masukkan ID Tutor"
+                        class="w-full rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-600 focus:outline-none bg-white font-medium text-slate-800 placeholder-slate-400 shadow-sm" />
 
                     <select id="periodeDropdown" onchange="handlePeriodeChange()"
-                        class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-600 focus:outline-none bg-white font-medium text-gray-700 text-sm shadow-sm">
+                        class="w-full rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-600 focus:outline-none bg-white font-medium text-slate-700 shadow-sm">
                         <option value="">Semua Periode</option>
                     </select>
 
                     <button onclick="fetchSalary()"
-                        class="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-white font-bold bg-indigo-600 hover:bg-indigo-700 shadow-sm transition text-sm cursor-pointer">
+                        class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-white font-semibold bg-indigo-600 hover:bg-indigo-700 shadow-sm transition text-xs sm:text-sm cursor-pointer">
                         <i class="fas fa-receipt"></i> Lihat Slip & Pertemuan
                     </button>
                 </div>
             </div>
 
             <!-- Header Slip Honor -->
-            <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-gray-100 pb-6 mb-8 gap-4">
+            <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-100 pb-6 mb-6 gap-4">
                 <div>
-                    <h1 class="font-['Inter',sans-serif] text-3xl font-extrabold text-gray-900 tracking-tight">Mind<span class="text-indigo-600">Lab</span></h1>
-                    <p class="font-['Inter',sans-serif] text-xs font-semibold tracking-wider text-gray-400 mt-1 uppercase">Every Mind Has Its Own Lab.</p>
+                    <h1 class="font-['Inter',sans-serif] text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Mind<span class="text-indigo-600">Lab</span></h1>
+                    <p class="font-['Inter',sans-serif] text-[11px] font-semibold tracking-wider text-slate-400 mt-1 uppercase">Every Mind Has Its Own Lab.</p>
                 </div>
                 <div class="flex items-center gap-3">
-                    <div class="bg-indigo-50 border border-indigo-100 px-5 py-2.5 rounded-2xl sm:text-right">
-                        <h2 class="text-base sm:text-lg font-extrabold text-indigo-700 tracking-wide">SLIP HONOR TUTOR</h2>
-                        <p id="slip-code-label" class="text-xs font-bold text-indigo-500">No. Slip: -</p>
+                    <div class="slip-badge-box bg-indigo-50 border border-indigo-100 rounded-2xl sm:text-right">
+                        <h2 class="text-xs sm:text-sm font-extrabold text-indigo-700 tracking-wide">SLIP HONOR TUTOR</h2>
+                        <p id="slip-code-label" class="text-xs font-semibold text-indigo-600 mt-0.5">No. Slip: -</p>
                     </div>
                     <button onclick="window.print()" id="btn-print" style="display: none;"
-                        class="no-print px-4 py-3 rounded-2xl border border-gray-200 hover:bg-gray-50 text-gray-700 font-semibold text-sm transition cursor-pointer" title="Cetak / Simpan PDF">
+                        class="no-print px-4 py-3 rounded-2xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition cursor-pointer" title="Cetak / Simpan PDF">
                         <i class="fas fa-print"></i>
                     </button>
                 </div>
             </header>
 
             <!-- Ringkasan Honor & Jumlah Pertemuan -->
-            <section id="salary-summary-section" style="display: none;" class="mb-8">
-                <div class="bg-gray-50/70 border border-gray-100 p-6 rounded-2xl mb-5 flex flex-col sm:flex-row justify-between gap-4">
+            <section id="salary-summary-section" style="display: none;" class="mb-6">
+                <div class="bg-slate-50 border border-slate-100 p-6 rounded-2xl mb-4 flex flex-col sm:flex-row justify-between gap-4">
                     <div>
-                        <p class="text-xs font-bold text-gray-400 tracking-wider mb-1 uppercase">TUTOR PENGAJAR:</p>
-                        <h3 id="tutor-fullname" class="text-xl sm:text-2xl font-bold text-gray-900">-</h3>
-                        <p class="text-sm font-medium text-gray-600 mt-1">
-                            ID Tutor: <span id="tutor-id-text" class="font-bold text-gray-800">-</span> • 
+                        <p class="text-[11px] font-bold text-slate-400 tracking-widest mb-1 uppercase">TUTOR PENGAJAR:</p>
+                        <h3 id="tutor-fullname" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">-</h3>
+                        <p class="text-xs sm:text-sm font-medium text-slate-600 mt-1">
+                            ID Tutor: <span id="tutor-id-text" class="font-bold text-slate-800">-</span> • 
                             Periode: <span id="slip-periode-text" class="font-bold text-indigo-600">-</span>
                         </p>
                     </div>
                     <div class="sm:text-right flex flex-col justify-center">
-                        <p class="text-xs font-bold text-gray-400 tracking-wider mb-1 uppercase">TOTAL BAYARAN (FEE)</p>
-                        <p id="total-fee-amount" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">Rp 0</p>
+                        <p class="text-[11px] font-bold text-slate-400 tracking-widest mb-1 uppercase">TOTAL BAYARAN (FEE)</p>
+                        <p id="total-fee-amount" class="text-xl sm:text-2xl font-extrabold text-emerald-fee">Rp 0</p>
                     </div>
                 </div>
 
                 <!-- 3 Kartu Statistik Pertemuan -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div class="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm">
-                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Total Pertemuan</p>
-                        <p class="text-2xl font-extrabold text-indigo-600 mt-1"><span id="stat-total">0</span> <span class="text-sm font-semibold text-gray-500">Sesi</span></p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white border border-slate-100 rounded-2xl p-4 sm:p-6 shadow-sm">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Total Pertemuan</p>
+                        <p class="text-lg sm:text-xl font-extrabold text-indigo-600 mt-1"><span id="stat-total">0</span> <span class="text-xs font-medium text-slate-500">Sesi</span></p>
                     </div>
-                    <div class="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm">
-                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Small Group</p>
-                        <p class="text-2xl font-extrabold text-gray-900 mt-1"><span id="stat-group">0</span> <span class="text-sm font-semibold text-gray-500">Pertemuan</span></p>
+                    <div class="bg-white border border-slate-100 rounded-2xl p-4 sm:p-6 shadow-sm">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Small Group</p>
+                        <p class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1"><span id="stat-group">0</span> <span class="text-xs font-medium text-slate-500">Pertemuan</span></p>
                     </div>
-                    <div class="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm">
-                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Privat (1 Siswa)</p>
-                        <p class="text-2xl font-extrabold text-gray-900 mt-1"><span id="stat-privat">0</span> <span class="text-sm font-semibold text-gray-500">Pertemuan</span></p>
+                    <div class="bg-white border border-slate-100 rounded-2xl p-4 sm:p-6 shadow-sm">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Privat (1 Siswa)</p>
+                        <p class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1"><span id="stat-privat">0</span> <span class="text-xs font-medium text-slate-500">Pertemuan</span></p>
                     </div>
                 </div>
             </section>
 
             <!-- Timeline Rincian Pertemuan -->
             <div id="sessions-timeline">
-                <p class="text-center text-gray-400 py-12 text-sm sm:text-base font-medium">
-                    Masukkan No. Slip (contoh: ST006) atau ID Tutor untuk melihat jumlah pertemuan dan total honor.
+                <p class="text-center text-slate-400 py-12 px-4 text-xs sm:text-sm font-medium leading-relaxed">
+                    Masukkan ID Tutor lalu pilih periode untuk melihat No. Slip, jumlah pertemuan, dan total honor.
                 </p>
             </div>
 
             <!-- Footer Card -->
-            <footer class="border-t border-gray-100 pt-8 mt-12 text-center text-gray-500 text-sm">
-                <p class="font-medium text-gray-700 mb-1">Terima kasih atas dedikasi mendampingi belajar siswa MindLab!</p>
-                <p class="text-xs font-semibold tracking-wider text-indigo-600 uppercase">Learn. Explore. Grow.</p>
+            <footer class="border-t border-slate-100 pt-6 mt-8 text-center text-slate-500">
+                <p class="text-xs sm:text-sm font-medium text-slate-700 mb-1">Terima kasih atas dedikasi mendampingi belajar siswa MindLab!</p>
+                <p class="text-[11px] font-bold tracking-widest text-indigo-600 uppercase">Learn. Explore. Grow.</p>
             </footer>
 
         </div>
@@ -120,35 +157,29 @@
     <script src="js/main.js"></script>
     <script>
         const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxhhM3K0en9YlWcuG79KBG8eahtGEvBUUEC7HFH2ZjSdeRHJOAujb9jOWg5fiFdgvAZjA/exec';
-        let activeTutorIdentifier = '';
 
         function formatRupiah(num) {
             return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
         }
 
         async function fetchSalary() {
-            const rawInput = document.getElementById('searchSalaryInput').value.trim();
+            const idTutor = document.getElementById('searchSalaryInput').value.trim();
             const periode = document.getElementById('periodeDropdown').value;
 
             const timelineEl = document.getElementById('sessions-timeline');
             const summarySection = document.getElementById('salary-summary-section');
             const btnPrint = document.getElementById('btn-print');
 
-            if (!rawInput) {
-                alert('Silakan masukkan No. Slip (contoh: ST006) atau ID/Nama Tutor!');
+            if (!idTutor) {
+                alert('Silakan masukkan ID Tutor terlebih dahulu!');
                 return;
             }
 
-            timelineEl.innerHTML = '<p class="text-center py-12 text-gray-500 font-medium">Memuat slip honor dan rincian pertemuan...</p>';
+            timelineEl.innerHTML = '<p class="text-center py-12 text-slate-500 text-xs sm:text-sm font-medium">Memuat slip honor dan rincian pertemuan...</p>';
             summarySection.style.display = 'none';
             btnPrint.style.display = 'none';
 
-            let url = `${WEB_APP_URL}?action=getSalary`;
-            if (/^(ST\d+|MLT-)/i.test(rawInput)) {
-                url += `&id=${encodeURIComponent(rawInput)}`;
-            } else {
-                url += `&tutor=${encodeURIComponent(rawInput)}`;
-            }
+            let url = `${WEB_APP_URL}?action=getSalary&id=${encodeURIComponent(idTutor)}`;
             if (periode) url += `&periode=${encodeURIComponent(periode)}`;
 
             try {
@@ -156,23 +187,15 @@
                 const result = await res.json();
 
                 if (result.status !== 'success') {
-                    timelineEl.innerHTML = `<p class="text-center py-12 text-red-600 font-semibold">${result.message}</p>`;
+                    document.getElementById('slip-code-label').textContent = 'No. Slip: -';
+                    timelineEl.innerHTML = `<p class="text-center py-12 text-xs sm:text-sm font-semibold" style="color:#dc2626;">${result.message}</p>`;
                     return;
                 }
 
-                activeTutorIdentifier = (result.tutor.idTutor && result.tutor.idTutor !== '-')
-                    ? result.tutor.idTutor
-                    : result.tutor.namaPanggilan;
+                document.getElementById('slip-code-label').textContent = (result.slip.idSalary && result.slip.idSalary !== '-')
+                    ? `No. Slip: ${result.slip.idSalary}`
+                    : 'No. Slip: - (Pilih Periode)';
 
-                if (result.slip.idSalary !== 'REKAP-MULTI' && result.slip.periode) {
-                    const dropdown = document.getElementById('periodeDropdown');
-                    const matchedOption = Array.from(dropdown.options).find(
-                        opt => opt.value.toLowerCase() === result.slip.periode.toLowerCase()
-                    );
-                    if (matchedOption) dropdown.value = matchedOption.value;
-                }
-
-                document.getElementById('slip-code-label').textContent = `No. Slip: ${result.slip.idSalary}`;
                 document.getElementById('tutor-fullname').textContent = result.tutor.namaLengkap;
                 document.getElementById('tutor-id-text').textContent = result.tutor.idTutor;
                 document.getElementById('slip-periode-text').textContent = result.slip.periode;
@@ -186,33 +209,33 @@
                 btnPrint.style.display = 'inline-flex';
 
                 if (!result.sessions || result.sessions.length === 0) {
-                    timelineEl.innerHTML = '<p class="text-center py-10 text-gray-500 font-medium">Belum ada log presensi pertemuan pada periode ini.</p>';
+                    timelineEl.innerHTML = '<p class="text-center py-10 text-slate-500 text-xs sm:text-sm font-medium">Belum ada log presensi pertemuan pada periode ini.</p>';
                     return;
                 }
 
-                let html = '<h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Rincian Pertemuan Mengajar</h4>';
+                let html = '<h4 class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-4">Rincian Pertemuan Mengajar</h4>';
                 html += '<div class="flex flex-col gap-4">';
 
                 result.sessions.forEach((item, idx) => {
                     const badgeJurnal = item.jurnalLengkap
-                        ? '<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold px-2.5 py-0.5 rounded-full">✓ Jurnal Lengkap</span>'
-                        : '<span class="bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold px-2.5 py-0.5 rounded-full">! Catatan Belum Lengkap</span>';
+                        ? '<span class="badge-jurnal-ok text-xs font-semibold rounded-full">✓ Jurnal Lengkap</span>'
+                        : '<span class="badge-jurnal-warn text-xs font-semibold rounded-full">! Catatan Belum Lengkap</span>';
 
                     html += `
-                        <div class="bg-gray-50/60 border border-gray-100 rounded-2xl p-5 transition hover:shadow-sm">
-                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-gray-100 pb-3 mb-3">
-                                <strong class="text-indigo-600 text-base font-bold">Pertemuan #${idx + 1} — ${item.tanggalSesi}</strong>
-                                <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1 rounded-full">${item.sesiWaktu}</span>
+                        <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4 sm:p-6 transition hover:shadow-sm">
+                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-3 mb-3">
+                                <strong class="text-indigo-600 text-xs sm:text-sm font-bold">Pertemuan #${idx + 1} — ${item.tanggalSesi}</strong>
+                                <span class="bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-semibold px-3 py-1 rounded-full">${item.sesiWaktu}</span>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-gray-600 mb-3 bg-white p-3.5 rounded-xl border border-gray-100">
-                                <div><strong class="text-gray-900">Paket Kelas:</strong> ${item.kelas}</div>
-                                <div><strong class="text-gray-900">Mata Pelajaran:</strong> ${item.matpel}</div>
-                                <div class="sm:col-span-2"><strong class="text-gray-900">Siswa Hadir (${item.jumlahSiswa}):</strong> ${item.siswa}</div>
+                            <div class="session-inner-box grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-600 mb-3 bg-white rounded-xl border border-slate-100 leading-relaxed">
+                                <div><strong class="text-slate-900">Paket Kelas:</strong> ${item.kelas}</div>
+                                <div><strong class="text-slate-900">Mata Pelajaran:</strong> ${item.matpel}</div>
+                                <div class="sm:col-span-2"><strong class="text-slate-900">Siswa Hadir (${item.jumlahSiswa}):</strong> ${item.siswa}</div>
                             </div>
 
-                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-xs text-gray-600">
-                                <span><strong class="text-gray-800">Topik:</strong> ${item.topik}</span>
+                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-xs text-slate-600 leading-relaxed">
+                                <span><strong class="text-slate-800">Topik:</strong> ${item.topik}</span>
                                 ${badgeJurnal}
                             </div>
                         </div>
@@ -224,15 +247,11 @@
 
             } catch (err) {
                 console.error(err);
-                timelineEl.innerHTML = '<p class="text-center py-12 text-red-600 font-semibold">Terjadi kesalahan saat memuat data dari server.</p>';
+                timelineEl.innerHTML = '<p class="text-center py-12 text-xs sm:text-sm font-semibold" style="color:#dc2626;">Terjadi kesalahan saat memuat data dari server.</p>';
             }
         }
 
         function handlePeriodeChange() {
-            const currentVal = document.getElementById('searchSalaryInput').value.trim();
-            if (/^ST\d+$/i.test(currentVal) && activeTutorIdentifier) {
-                document.getElementById('searchSalaryInput').value = activeTutorIdentifier;
-            }
             if (document.getElementById('searchSalaryInput').value.trim()) {
                 fetchSalary();
             }
@@ -259,7 +278,12 @@
                 console.error('Gagal memuat dropdown periode:', e);
             }
 
-            if (urlPeriode) dropdown.value = urlPeriode;
+            if (urlPeriode) {
+                const matchedOpt = Array.from(dropdown.options).find(
+                    opt => opt.value.toLowerCase() === urlPeriode.toLowerCase()
+                );
+                if (matchedOpt) dropdown.value = matchedOpt.value;
+            }
             if (urlId) {
                 document.getElementById('searchSalaryInput').value = urlId;
                 fetchSalary();
