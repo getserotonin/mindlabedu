@@ -1,36 +1,57 @@
 /**
  * MindLab Form Handler - OOP Version
- * Mengelola integrasi formulir dinamis dengan Google Sheets API secara akuntabel.
+ * Terintegrasi dengan MindLabAPI (js/main.js) tanpa mengubah struktur UI formulir.
  */
 
-// 1. CLASS API
-class MindLabAPI {
-    constructor(endpointUrl) {
-        this.endpointUrl = endpointUrl;
-    }
-
+// 1. CLASS SERVICE (Menggunakan endpoint terpusat dari MindLabAPI)
+class RegistrationService {
     async getFullSessions() {
         try {
-            const response = await fetch(`${this.endpointUrl}?action=checkSlots`);
-            if (!response.ok) throw new Error("Respons jaringan bermasalah");
-            return await response.json(); 
+            const result = await MindLabAPI.get('getSlotPenuh');
+            const rawList = Array.isArray(result)
+                ? result
+                : (Array.isArray(result?.data) ? result.data : []);
+
+            const fullSessions = [];
+            rawList.forEach(item => {
+                if (typeof item === 'string') {
+                    fullSessions.push(item.trim());
+                } else if (item && typeof item === 'object') {
+                    const hari = String(item.hari || item.jadwalHari || item.Hari || '').trim();
+                    const sesi = String(item.sesi || item.sesiWaktu || item.Sesi || '').trim();
+                    const status = String(item.status || item.statusSlot || item.Status || 'Penuh').trim().toLowerCase();
+
+                    if (hari && sesi && (status.includes('penuh') || status.includes('full') || status.includes('tutup'))) {
+                        fullSessions.push(`${hari}-${sesi}`);
+                    }
+                }
+            });
+
+            return fullSessions;
         } catch (error) {
-            console.error("Gagal memuat kuota slot:", error);
-            return []; 
+            console.error('Gagal memuat kuota slot:', error);
+            return [];
         }
     }
 
     async submitRegistration(formData) {
         try {
-            const response = await fetch(this.endpointUrl, {
+            const payload = { action: 'submitPendaftaran', ...formData };
+
+            if (typeof MindLabAPI.post === 'function') {
+                const res = await MindLabAPI.post(payload);
+                return res !== false;
+            }
+
+            await fetch(MindLabAPI.WEB_APP_URL, {
                 method: 'POST',
-                mode: 'no-cors', 
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(formData)
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
             });
             return true;
         } catch (error) {
-            console.error("Gagal mengirimkan data pendaftaran:", error);
+            console.error('Gagal mengirimkan data pendaftaran:', error);
             return false;
         }
     }
@@ -44,32 +65,41 @@ class FormUI {
         this.submitBtn = document.getElementById('btnSubmit');
         this.loadingSesi = document.getElementById('loadingSesi');
         this.loadingSubmit = document.getElementById('loadingSubmit');
-        
+
         this.masterSessions = [
-            "Siang (14.30 - 15.30)",
-            "Sore (16.00 - 17.00)"
+            'Siang (14.30 - 15.30)',
+            'Sore (16.00 - 17.00)'
         ];
     }
 
     toggleSessionLoading(isLoading) {
-        this.loadingSesi.style.display = isLoading ? 'block' : 'none';
-        
+        if (this.loadingSesi) {
+            this.loadingSesi.style.display = isLoading ? 'block' : 'none';
+        }
+
         const dayCheckboxes = document.querySelectorAll('input[name="pilihanHari[]"]');
         dayCheckboxes.forEach(cb => cb.disabled = isLoading);
-        
+
         const isAnyChecked = Array.from(dayCheckboxes).some(cb => cb.checked);
-        this.sessionSelect.disabled = isLoading || !isAnyChecked;
+        if (this.sessionSelect) {
+            this.sessionSelect.disabled = isLoading || !isAnyChecked;
+        }
     }
 
     toggleSubmitLoading(isLoading) {
-        this.loadingSubmit.style.display = isLoading ? 'block' : 'none';
-        this.submitBtn.disabled = isLoading;
-        this.submitBtn.innerText = isLoading ? "Sedang Mengirim..." : "Kirim Data Pendaftaran";
+        if (this.loadingSubmit) {
+            this.loadingSubmit.style.display = isLoading ? 'block' : 'none';
+        }
+        if (this.submitBtn) {
+            this.submitBtn.disabled = isLoading;
+            this.submitBtn.innerText = isLoading ? 'Sedang Mengirim...' : 'Kirim Data Pendaftaran';
+        }
     }
 
     renderSessionOptions(selectedDays, fullSessionsList) {
+        if (!this.sessionSelect) return;
         this.sessionSelect.innerHTML = '';
-        
+
         if (!selectedDays || selectedDays.length === 0) {
             this.sessionSelect.innerHTML = '<option value="">Pilih Hari Terlebih Dahulu...</option>';
             this.sessionSelect.disabled = true;
@@ -88,7 +118,7 @@ class FormUI {
                 const identifier = `${day}-${sesi}`;
                 return !fullSessionsList.includes(identifier);
             });
-            
+
             if (isAvailableOnAllSelectedDays) {
                 const option = document.createElement('option');
                 option.value = sesi;
@@ -106,10 +136,10 @@ class FormUI {
         }
     }
 
-  getFormData() {
+    getFormData() {
         const formDataObj = new FormData(this.form);
         const data = {};
-        
+
         for (let [key, value] of formDataObj.entries()) {
             if (data[key]) {
                 if (!Array.isArray(data[key])) {
@@ -121,25 +151,18 @@ class FormUI {
             }
         }
 
-        // --- TAMBAHAN: OTOMATIS TAMBAH KODE 62 & BERSIHKAN ANGKA 0 DI DEPAN ---
+        // Otomatis format nomor WhatsApp ke awalan 62
         if (data['whatsapp']) {
             let wa = data['whatsapp'].trim();
-            // Jika tidak sengaja mengetik angka 0 di awal, buang angka 0-nya
             if (wa.startsWith('0')) {
                 wa = wa.substring(1);
             }
-            // Jika belum ada awalan 62, tambahkan 62 di depannya
-            if (!wa.startsWith('62')) {
-                data['whatsapp'] = '62' + wa;
-            } else {
-                data['whatsapp'] = wa;
-            }
+            data['whatsapp'] = wa.startsWith('62') ? wa : '62' + wa;
         }
-        // ------------------------------------------------------------------
 
         if (data['pilihanHari[]']) {
-            data['pilihanHari'] = Array.isArray(data['pilihanHari[]']) 
-                ? data['pilihanHari[]'].join(', ') 
+            data['pilihanHari'] = Array.isArray(data['pilihanHari[]'])
+                ? data['pilihanHari[]'].join(', ')
                 : data['pilihanHari[]'];
             delete data['pilihanHari[]'];
         }
@@ -147,90 +170,88 @@ class FormUI {
         return data;
     }
 
-    
     resetForm() {
-        this.form.reset();
-        this.sessionSelect.innerHTML = '<option value="">Pilih Hari Terlebih Dahulu...</option>';
-        this.sessionSelect.disabled = true;
+        if (this.form) this.form.reset();
+        if (this.sessionSelect) {
+            this.sessionSelect.innerHTML = '<option value="">Pilih Hari Terlebih Dahulu...</option>';
+            this.sessionSelect.disabled = true;
+        }
     }
 }
 
 // 3. CLASS CONTROLLER
 class FormController {
-    constructor(apiInstance, uiInstance) {
-        this.api = apiInstance;
+    constructor(serviceInstance, uiInstance) {
+        this.service = serviceInstance;
         this.ui = uiInstance;
-        this.fullSessionsCache = []; 
+        this.fullSessionsCache = [];
     }
 
     init() {
+        // Berhenti aman jika halaman saat ini tidak memiliki form pendaftaran
+        if (!this.ui.form) return;
+
         const dayCheckboxes = document.querySelectorAll('input[name="pilihanHari[]"]');
         dayCheckboxes.forEach(cb => {
-            // Kita kirimkan data event (e) saat diklik untuk keperluan validasi
             cb.addEventListener('change', (e) => this.handleDayChange(e));
         });
 
         this.ui.form.addEventListener('submit', (e) => this.handleFormSubmit(e));
-        
         this.preloadQuotaData();
     }
 
     async preloadQuotaData() {
         this.ui.toggleSessionLoading(true);
-        this.fullSessionsCache = await this.api.getFullSessions();
+        this.fullSessionsCache = await this.service.getFullSessions();
         this.ui.toggleSessionLoading(false);
     }
 
     handleDayChange(event) {
         const checkedBoxes = document.querySelectorAll('input[name="pilihanHari[]"]:checked');
-        
-        // LOGIKA PEMBATASAN MAKSIMAL 3 HARIi
+
         if (checkedBoxes.length > 3) {
-            event.target.checked = false; // Batalkan centang yang baru saja di-klik
-            alert("Maksimal Anda hanya bisa memilih 3 hari dalam sepekan.");
-            return; // Hentikan proses, jangan lanjut ke render jam sesi
+            event.target.checked = false;
+            alert('Maksimal Anda hanya bisa memilih 3 hari dalam sepekan.');
+            return;
         }
 
-        const selectedDays = Array.from(document.querySelectorAll('input[name="pilihanHari[]"]:checked')).map(cb => cb.value); 
-        
+        const selectedDays = Array.from(checkedBoxes).map(cb => cb.value);
         this.ui.renderSessionOptions(selectedDays, this.fullSessionsCache);
     }
 
     async handleFormSubmit(event) {
         event.preventDefault();
-        
-        // Tambahan validasi keamanan sebelum di-submit
+
         const checkedBoxes = document.querySelectorAll('input[name="pilihanHari[]"]:checked');
         if (checkedBoxes.length === 0) {
-            alert("Mohon pilih minimal 1 hari jadwal pembelajaran.");
+            alert('Mohon pilih minimal 1 hari jadwal pembelajaran.');
             return;
         }
         if (checkedBoxes.length > 3) {
-            alert("Maksimal hanya 3 hari jadwal pembelajaran.");
+            alert('Maksimal hanya 3 hari jadwal pembelajaran.');
             return;
         }
 
         this.ui.toggleSubmitLoading(true);
         const payload = this.ui.getFormData();
-        
-        const isSuccess = await this.api.submitRegistration(payload);
+
+        const isSuccess = await this.service.submitRegistration(payload);
         this.ui.toggleSubmitLoading(false);
 
         if (isSuccess) {
-            alert("Selamat! Data Calon Siswa MindLab berhasil terkirim. Tim kami akan segera menghubungi Anda via WhatsApp.");
+            alert('Selamat! Data Calon Siswa MindLab berhasil terkirim. Tim kami akan segera menghubungi Anda via WhatsApp.');
             this.ui.resetForm();
             this.preloadQuotaData();
         } else {
-            alert("Terjadi kendala teknis saat mengirim data. Mohon coba beberapa saat lagi atau langsung hubungi Kak Andin.");
+            alert('Terjadi kendala teknis saat mengirim data. Mohon coba beberapa saat lagi atau langsung hubungi Kak Andin.');
         }
     }
 }
 
-// --- INSTANSIASI ---
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyQCfI6qFuT9_XI7ir5jS5eR8UqsM6vufZu9uDzZA8qioYmsuVwc8SGneqfw-Y94615VQ/exec";
-
-const apiInstance = new MindLabAPI(GOOGLE_SCRIPT_URL);
-const uiInstance = new FormUI();
-const app = new FormController(apiInstance, uiInstance);
-
-document.addEventListener('DOMContentLoaded', () => app.init());
+// --- INSTANSIASI SAAT DOM SIAP ---
+document.addEventListener('DOMContentLoaded', () => {
+    const serviceInstance = new RegistrationService();
+    const uiInstance = new FormUI();
+    const app = new FormController(serviceInstance, uiInstance);
+    app.init();
+});
