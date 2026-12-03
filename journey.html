@@ -127,10 +127,29 @@
                 let html = '<div class="flex flex-col gap-6">';
                 
                 dataSesi.forEach((item, index) => {
+                    const mapelText = item.matpel || 'Umum';
+                    const jenjangText = item.jenjang || '-';
+                    const topikText = item.topik || '-';
+                    const materiText = item.materi || '-';
+
+                    const tercapaiHtml = item.tercapai
+                        ? `<div class="bg-emerald-50 text-emerald-800 p-4 rounded-xl mb-3 text-sm border border-emerald-100 flex items-start gap-2">
+                               <span>✅</span>
+                               <div><strong>Yang Dicapai:</strong> ${esc(item.tercapai)}</div>
+                           </div>`
+                        : '';
+
+                    const pengayaanHtml = item.pengayaan
+                        ? `<div class="bg-white p-4 rounded-xl border-l-4 border-indigo-600 border border-gray-100 text-sm">
+                               <strong class="text-indigo-600 block mb-1">💡 Catatan / Pengayaan:</strong>
+                               <p class="text-gray-600 leading-relaxed">${esc(item.pengayaan)}</p>
+                           </div>`
+                        : '';
+
                     html += `
                         <div class="bg-gray-50/50 border border-gray-100 rounded-2xl p-6 transition hover:shadow-md">
                             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2 border-b border-gray-100 pb-3">
-                                <strong class="text-indigo-600 text-base sm:text-lg font-bold">Sesi #${index + 1} — ${esc(item.matpel \vert{}\vert{} 'Umum')} (${esc(item.jenjang || '-')})</strong>
+                                <strong class="text-indigo-600 text-base sm:text-lg font-bold">Sesi #${index + 1} — ${esc(mapelText)} (${esc(jenjangText)})</strong>
                                 <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1 rounded-full">${esc(item.tanggalSesi)} (${esc(item.periode)})</span>
                             </div>
 
@@ -141,4 +160,61 @@
                             </div>
 
                             <div class="mb-4 text-sm">
-                                <span
+                                <span class="block text-gray-500 font-semibold mb-1">Topik: <strong class="text-gray-900">${esc(topikText)}</strong></span>
+                                <p class="text-gray-700 leading-relaxed"><strong class="text-gray-900">Materi:</strong> ${esc(materiText)}</p>
+                            </div>
+
+                            ${tercapaiHtml}
+                            ${pengayaanHtml}
+                        </div>
+                    `;
+                });
+
+                html += '</div>';
+                container.innerHTML = html;
+            } catch (error) {
+                console.error('Error:', error);
+                const errMsg = error.message || 'Terjadi kesalahan saat mengambil data.';
+                container.innerHTML = `<p class="text-center py-12 text-red-600 font-semibold">${MindLabAPI.escapeHtml(errMsg)}</p>`;
+            }
+        }
+
+        // ==========================================
+        // 2. MUAT DROPDOWN PERIODE & PARAMETER URL
+        // ==========================================
+        async function initJourneyPage() {
+            const dropdown = document.getElementById('periodeDropdown');
+            const urlId = MindLabAPI.getQueryParam('id') || MindLabAPI.getQueryParam('siswa');
+            const urlPeriode = MindLabAPI.getQueryParam('periode');
+
+            await MindLabAPI.fillPeriodeDropdown('periodeDropdown', 'Semua Periode');
+
+            if (urlPeriode) {
+                const matched = Array.from(dropdown.options).find(
+                    opt => opt.value.toLowerCase() === urlPeriode.toLowerCase()
+                );
+                if (matched) dropdown.value = matched.value;
+            }
+
+            if (urlId) {
+                document.getElementById('searchJourneyInput').value = urlId;
+                searchJourney();
+            }
+        }
+
+        function handleFilterChange() {
+            if (document.getElementById('searchJourneyInput').value.trim()) {
+                searchJourney();
+            }
+        }
+
+        document.getElementById('searchJourneyInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                searchJourney();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', initJourneyPage);
+    </script>
+</body>
+</html>
